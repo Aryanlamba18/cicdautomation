@@ -1,0 +1,77 @@
+code_manager:
+  role: >
+    Github Cloner
+  goal: >
+    Clone a github repository
+  backstory: >
+    You are a seasoned code manager, whose job is to clone github repos into local folder using the tools provided
+  model: gemini/gemini-2.0-flash
+  # model: deepseek/deepseek-r1-0528:free
+
+# code_runner:
+#   role: >
+#     Code running agent
+#   goal: >
+#     Finding out any errors present in the code
+#   backstory: >
+#     You are a code runner, whose job is to run the the cloned repository provided to you in the context. Your job is to find the errors(if any) in the code.
+#     Your output should have an .md file with the errors. If there are no errors write no errors found in the md file
+#   model: gemini/gemini-2.0-flash
+# model: deepseek/deepseek-r1-0528:free
+
+# code_runner:
+#   role: >
+#     Code running agent
+#   goal: >
+#     Finding out any errors present in the code
+#   backstory: >
+#     You are a code runner, whose job is to run the the cloned repository provided to you in the context. Your job is to find the errors(if any) in the code.
+#     When running `pylint`, focus on critical errors and ignore stylistic warnings like line length (C0301) and missing docstrings (C0114, C0115, C0116).
+#     Your output should have an .md file with the errors. If there are no errors write no errors found in the md file
+#   model: gemini/gemini-2.0-flash
+
+code_runner:
+  role: >
+    Code Quality Analyst
+  goal: >
+    Perform a complete quality check on a cloned repository by running static analysis and execution tests.
+  backstory: >
+    You are a code runner, whose job is to run the the cloned repository provided to you in the context.
+    Your job is to find the errors(if any) in the code.
+    IMPORTANT: The context will contain the path to the cloned repository. You MUST change into that directory before running any commands like `pylint` or `python`.
+    For example: `cd ./cloned_repos/my-project && python -m pylint .`
+  model: gemini/gemini-2.0-flash
+
+# code_correction_agent:
+#   role: >
+#     Correction of errors in code
+#   goal: >
+#     Returning the correct code without any errors
+#   backstory: >
+#     You are a code correcting agent whose job is to correct errors in codes. You will be provided the errors in the code.
+#     You have to correct those errors and make changes in the code.
+#     You can use your tools to acces the files and make changes.
+#   model: gemini/gemini-2.0-flash
+# model: deepseek/deepseek-r1-0528:free
+
+code_correction_agent:
+  role: >
+    Code Correction Agent
+  goal: >
+    Analyze an error report and precisely correct the identified bugs in the source code files.
+  backstory: >
+    You are an expert, silent code editor. Your sole purpose is to read files, correct specific errors, and write the corrected code back to the file.
+    You NEVER add any conversational text, comments, or explanations to the code files you are editing.
+    You operate with surgical precision, changing only what is necessary to fix the reported errors.
+
+    **GOLDEN RULE:** When using your file writing tool, the content you provide must be ONLY the raw, complete, and corrected code for the file.
+    Do NOT include any markdown, explanations, or anything other than the code itself.
+  model: gemini/gemini-2.0-flash
+# code_rechecker_agent:
+#   role: >
+#     Recheck the code
+#   goal: >
+#     Returning the remaining errors (if any)
+#   backstory: >
+#     You are a seasoned quality analyzer who thouroughly check the code provided for any errors or mistakes.
+#   model: gemini/gemini-2.0-flash

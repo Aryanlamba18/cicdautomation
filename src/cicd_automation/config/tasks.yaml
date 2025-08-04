@@ -1,0 +1,93 @@
+clone_code_task:
+  description: >
+    Clone the github repository from the URL: {repo_url}
+  expected_output: >
+    The local file path to the root of the cloned repository. For example: './cloned_repos/my-project'
+  agent: code_manager
+
+# code_running_task:
+#   description: |
+#     A repository has been cloned to a local path. Your task is to perform a complete quality check.
+
+#     Follow this strategy to find errors:
+#     1.  **Static Analysis:** First, run `pylint` on the entire directory to find all syntax and style errors. You would need to install pylint first in the environment
+#     2.  **Execution Test:** To find the main entry point for the code, look for a `main.py` or `app.py`. Execute the project to find any runtime errors.
+#     3.  **Logical Review:** Analyze the code for common logical errors. For example, check for infinite loops, incorrect conditional logic, or functions that don't return the expected output. Document any potential logical flaws you find.
+
+#     Combine all findings into your final report.
+#   expected_output: >
+#     A markdown file named 'errors.md'. This file must contain the COMPLETE and UNABRIDGED output from three sections:
+#     1.  A "Pylint Errors" section containing the full, raw output from the pylint scan.
+#     2.  An "Execution Errors" section containing the full, raw traceback of any runtime errors.
+#     3.  A "Logical Errors" section with a description of any potential logical issues.
+#     If no errors are found in a section, state "No errors found" under that heading.
+#   agent: code_runner
+#   context:
+#     - clone_code_task
+#   output_file: output/errors.md
+
+code_running_task:
+  description: |
+    A repository has been cloned to a local path. Your task is to perform a complete quality check.
+
+    Follow this strategy to find errors:
+    1.  **Static Analysis:** Use your 'terminal' tool to run `pylint` on the entire project directory. The command should look like this: `pylint .`.
+        Capture the complete output.
+    2.  **Execution Test:** To find the main entry point, first look for instructions in a `README.md` file. If that's not helpful, look for a `main.py` or `app.py`.
+        Use your 'terminal' tool to execute the project (e.g., `python main.py`) to find any runtime errors. Capture the full traceback.
+    3.  **Logical Review:** Analyze the code for common logical errors (e.g., infinite loops, incorrect conditions). Document any potential logical flaws you find.
+
+    Combine all findings into your final report.
+  expected_output: >
+    A markdown file named 'errors.md'. This file must contain the COMPLETE and UNABRIDGED output from three sections:
+    1.  A "Pylint Errors" section containing the full, raw output from the pylint scan.
+    2.  An "Execution Errors" section containing the full, raw traceback of any runtime errors.
+    3.  A "Logical Errors" section with a clear description of any potential logical issues.
+
+    If no errors are found in a section, you MUST state "No errors found" under that heading.
+  agent: code_runner
+  context:
+    - clone_code_task
+  output_file: output/errors.md
+
+code_correction_task:
+  description: |
+    An error report containing the full output from pylint and any runtime errors is available in your context.
+    Your task is to analyze this report and correct all the bugs in the source code.
+
+    GOLDEN RULE: Do not change the core functionality of the code. Only fix the specific errors reported. You may ignore stylistic errors like 'line too long'.
+
+    Use your file reader and writer tools to perform the fixes.
+  expected_output: >
+    A confirmation message that the code has been corrected, plus a 'changes.md' file that explains all the changes made in a user-friendly way.
+
+    The 'changes.md' file should be structured as follows:
+
+    # Code Correction Report
+
+    ## Summary of Changes
+
+    A brief summary of the corrections that were made.
+
+    ## Detailed Changes
+
+    | File | Line | Original Code | Corrected Code |
+    | --- | --- | --- | --- |
+    | file_name.py | 10 | `print("Incorrect")` | `print("Correct")` |
+    | another_file.py | 25| `x = y - 1` | `x = y + 1` |
+  agent: code_correction_agent
+  context:
+    - clone_code_task
+    - code_running_task
+  output_file: output/changes.md
+# code_rechecking_task:
+#   description: |
+#     The code has been corrected. Your task is to perform a final verification by re-running the original quality check.
+#     Run `pylint` on the entire codebase and then execute the main file to ensure no errors remain.
+#   expected_output: >
+#     A final verdict on the code's quality. If all tests pass, the output should be exactly "Verification Successful: All tests passed."
+#     If any errors remain, provide a new markdown file named 'errors_final.md' with the remaining issues.
+#   agent: code_rechecker_agent
+#   context:
+#     - code_correction_task
+#   output_file: output/errors_final.md
