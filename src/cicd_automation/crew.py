@@ -37,8 +37,8 @@ class CicdAutomation():
             tools=[
                 ShellTool(),ReadFileTool(),WriteFileTool()
             ],
-            max_iter=10,
-            max_rpm=25   
+            max_iter=5,
+            max_rpm=15   
             )
     
     @agent
@@ -54,16 +54,19 @@ class CicdAutomation():
             # max_retry_limit=3
         )
 
-    # @agent
-    # def code_rechecker_agent(self)->Agent:
-    #     return Agent(
-    #         config=self.agents_config['code_rechecker_agent'],
-    #         verbose=True,
-    #         allow_code_execution=True,
-    #         code_execution_mode='safe',
-    #         max_execution_time=240,
-    #         max_retry_limit=3
-    #     )
+    @agent
+    def code_rechecker_agent(self)->Agent:
+        return Agent(
+            config=self.agents_config['code_rechecker_agent'],
+            verbose=True,
+            allow_code_execution=True,
+            code_execution_mode='safe',
+            max_execution_time=240,
+            max_retry_limit=3,
+            tools=[FileReadTool(),FileWriterTool(),ShellTool()],
+            max_iter=15,
+            max_rpm=5
+        )
 
     @task
     def clone_code_task(self) -> Task:
@@ -83,11 +86,11 @@ class CicdAutomation():
             config=self.tasks_config['code_correction_task']
         )
     
-    # @task
-    # def code_rechecking_task(self)->Agent:
-    #     return Task(
-    #         config=self.tasks_config['code_rechecking_task']
-    #     )
+    @task
+    def code_rechecking_task(self)->Agent:
+        return Task(
+            config=self.tasks_config['code_rechecking_task']
+        )
 
     @crew
     def crew(self) -> Crew:

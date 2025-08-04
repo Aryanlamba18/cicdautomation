@@ -17,7 +17,7 @@ def run():
     Run the crew.
     """
     inputs = {
-        'repo_url':'https://github.com/Aryanlamba18/testpy'
+        'repo_url':os.getenv('REPO_URL')
     }
     
     try:

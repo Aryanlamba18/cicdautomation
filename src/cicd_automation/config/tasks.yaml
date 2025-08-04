@@ -56,8 +56,9 @@ code_correction_task:
     Your task is to analyze this report and correct all the bugs in the source code.
 
     GOLDEN RULE: Do not change the core functionality of the code. Only fix the specific errors reported. You may ignore stylistic errors like 'line too long'.
-
+    Do not generate new files/folders as well
     Use your file reader and writer tools to perform the fixes.
+
   expected_output: >
     A confirmation message that the code has been corrected, plus a 'changes.md' file that explains all the changes made in a user-friendly way.
 
@@ -80,14 +81,25 @@ code_correction_task:
     - clone_code_task
     - code_running_task
   output_file: output/changes.md
-# code_rechecking_task:
-#   description: |
-#     The code has been corrected. Your task is to perform a final verification by re-running the original quality check.
-#     Run `pylint` on the entire codebase and then execute the main file to ensure no errors remain.
-#   expected_output: >
-#     A final verdict on the code's quality. If all tests pass, the output should be exactly "Verification Successful: All tests passed."
-#     If any errors remain, provide a new markdown file named 'errors_final.md' with the remaining issues.
-#   agent: code_rechecker_agent
-#   context:
-#     - code_correction_task
-#   output_file: output/errors_final.md
+
+code_rechecking_task:
+  description: |
+    The code has been corrected by a previous agent. Your task is to perform a final, independent verification.
+    Follow this strategy to find errors:
+    1.  **Static Analysis:** Use your 'terminal' tool to run `pylint` on the entire project directory. The command should look like this: `pylint .`.
+        Capture the complete output.
+    2.  **Execution Test:** To find the main entry point, first look for instructions in a `README.md` file. If that's not helpful, look for a `main.py` or `app.py`.
+        Use your 'terminal' tool to execute the project (e.g., `python main.py`) to find any runtime errors. Capture the full traceback.
+    3.  **Logical Review:** Analyze the code for common logical errors (e.g., infinite loops, incorrect conditions). Document any potential logical flaws you find.
+  expected_output: >
+    A final quality report markdown file named 'errors_final.md'.
+    This file MUST contain the COMPLETE and UNABRIDGED output from three sections:
+    1.  A "Pylint Errors" section.
+    2.  An "Execution Errors" section.
+    3.  A "Logical Errors" section.
+
+    If no errors of any kind are found, each section should explicitly state "No errors found".
+  agent: code_rechecker_agent
+  context:
+    - code_correction_task
+  output_file: output/errors_final.md
